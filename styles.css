@@ -1,0 +1,18 @@
+html {
+  touch-action: manipulation;
+}
+img {
+  image-orientation: none;
+  margin-bottom: 10px;
+}
+canvas {
+  display: none;
+}
+#photo {
+  touch-action: pinch-zoom;
+}
+#counter {
+  position: absolute;
+  top: 30px;
+  left: 10px;
+}
