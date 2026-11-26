@@ -8,11 +8,47 @@ img {
 canvas {
   display: none;
 }
-#photo {
+#photo,
+.photo-card-img {
   touch-action: pinch-zoom;
 }
 #counter {
   position: absolute;
   top: 30px;
   left: 10px;
+}
+
+.photo-card-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 6px;
+  margin-bottom: 0;
+}
+
+.ocr-textarea {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  resize: vertical;
+  min-height: 140px;
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+@media (min-width: 768px) {
+  .photo-wrapper {
+    flex: 1 1 55%;
+    min-width: 0;
+  }
+  .ocr-panel {
+    flex: 1 1 45%;
+    min-width: 0;
+  }
+  .ocr-textarea {
+    min-height: 220px;
+  }
 }
