@@ -43,6 +43,11 @@ document.addEventListener('DOMContentLoaded', () => {
       <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z"/>
     </svg>`;
 
+  const SHARE_ICON_SVG = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M13.5 1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M11 2.5a2.5 2.5 0 1 1 .603 1.628l-6.718 3.12a2.499 2.499 0 0 1 0 1.504l6.718 3.12a2.5 2.5 0 1 1-.488.876l-6.718-3.12a2.5 2.5 0 1 1 0-3.256l6.718-3.12A2.5 2.5 0 0 1 11 2.5m-8.5 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m11 5.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3"/>
+    </svg>`;
+
   /**
    * Format OCR status messages into user-friendly Japanese text.
    */
@@ -184,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const card = document.createElement('div');
     card.className = 'card photo-card shadow-sm';
 
-    // Header: Photo number + OCR trigger button
+    // Header: Photo number + OCR trigger button + Share button
     const header = document.createElement('div');
     header.className = 'card-header bg-light d-flex justify-content-between align-items-center py-2';
 
@@ -192,14 +197,26 @@ document.addEventListener('DOMContentLoaded', () => {
     title.className = 'fw-semibold text-secondary';
     title.textContent = `#${photoIndex}`;
 
+    const headerButtons = document.createElement('div');
+    headerButtons.className = 'd-flex gap-2';
+
+    const shareButton = document.createElement('button');
+    shareButton.type = 'button';
+    shareButton.className = 'btn btn-outline-success btn-sm btn-icon';
+    shareButton.innerHTML = `${SHARE_ICON_SVG}<span>共有</span>`;
+    shareButton.setAttribute('aria-label', `写真${photoIndex}を共有`);
+
     const ocrButton = document.createElement('button');
     ocrButton.type = 'button';
     ocrButton.className = 'btn btn-outline-primary btn-sm btn-icon';
     ocrButton.innerHTML = `${OCR_ICON_SVG}<span>文字認識</span>`;
     ocrButton.setAttribute('aria-label', `写真${photoIndex}の文字を認識`);
 
+    headerButtons.appendChild(shareButton);
+    headerButtons.appendChild(ocrButton);
+
     header.appendChild(title);
-    header.appendChild(ocrButton);
+    header.appendChild(headerButtons);
 
     // Body: Responsive flex container (mobile: OCR above image, md+: image left / OCR right)
     const body = document.createElement('div');
@@ -266,6 +283,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
     card.appendChild(header);
     card.appendChild(body);
+
+    // Share button handler
+    shareButton.addEventListener('click', async () => {
+      try {
+        // Convert data URL to Blob
+        const res = await fetch(imageSrc);
+        const blob = await res.blob();
+        const file = new File([blob], `photo-${photoIndex}.png`, { type: 'image/png' });
+
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: `写真 #${photoIndex}`,
+          });
+        } else {
+          // Fallback: download the image
+          const a = document.createElement('a');
+          a.href = imageSrc;
+          a.download = `photo-${photoIndex}.png`;
+          a.click();
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          console.error('Share failed:', err);
+          alert('共有に失敗しました: ' + err.message);
+        }
+      }
+    });
 
     // OCR execution handler
     ocrButton.addEventListener('click', async () => {
@@ -450,10 +495,19 @@ document.addEventListener('DOMContentLoaded', () => {
     toggleFullScreen();
   });
 
+  // Switch to Shot tab helper
+  function switchToShotTab() {
+    const tabaa = document.getElementById('tabaa');
+    if (tabaa) {
+      bootstrap.Tab.getOrCreateInstance(tabaa).show();
+    }
+  }
+
   // Clear buttons
   reloadbutton.addEventListener('click', (e) => {
     e.preventDefault();
     clearApp();
+    switchToShotTab();
     // Re-trigger fullscreen as requested by original app behavior if desired
     if (!document.fullscreenElement) {
       toggleFullScreen();
@@ -464,6 +518,7 @@ document.addEventListener('DOMContentLoaded', () => {
     reloadbutton2.addEventListener('click', (e) => {
       e.preventDefault();
       clearApp();
+      switchToShotTab();
     });
   }
 
