@@ -382,6 +382,17 @@ document.addEventListener('DOMContentLoaded', () => {
     return card;
   }
 
+  // Keep video element sized to the full frame with the stream's actual aspect ratio (iPad Safari workaround)
+  function syncVideoAspectRatio() {
+    if (video.videoWidth > 0 && video.videoHeight > 0) {
+      video.style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
+    }
+  }
+
+  video.addEventListener('loadedmetadata', syncVideoAspectRatio);
+  video.addEventListener('resize', syncVideoAspectRatio);
+  video.addEventListener('playing', syncVideoAspectRatio);
+
   // Initialize camera with optimal constraints for autofocus
   async function initCamera() {
     // We request standard aspect ratios (4:3 or 16:9) to allow mobile browsers to auto-focus optimally
@@ -399,16 +410,22 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
       video.srcObject = stream;
-      // Ensure video plays
-      video.onloadedmetadata = () => {
+      // Ensure video plays and size updates even if metadata fires early
+      const startPlayback = () => {
+        syncVideoAspectRatio();
         video.play().catch(e => console.error('Video play failed:', e));
       };
+      video.onloadedmetadata = startPlayback;
+      if (video.readyState >= 1) {
+        startPlayback();
+      }
     } catch (err) {
       console.error('Camera initialization failed:', err);
       // Fallback constraints if high resolution fails
       try {
         const fallbackStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
         video.srcObject = fallbackStream;
+        syncVideoAspectRatio();
         video.play().catch(e => console.error('Fallback video play failed:', e));
       } catch (fallbackErr) {
         alert('カメラの起動に失敗しました: ' + fallbackErr.message);

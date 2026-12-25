@@ -8,6 +8,21 @@ img {
 canvas {
   display: none;
 }
+#videoaction {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+#video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background-color: #000;
+}
 #photo,
 .photo-card-img {
   touch-action: pinch-zoom;
